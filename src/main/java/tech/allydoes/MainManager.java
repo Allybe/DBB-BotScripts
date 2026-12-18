@@ -13,7 +13,7 @@ public class MainManager {
     private static ClientManager clientManager;
 
     public static void main(String[] args) throws InterruptedException, FileNotFoundException {
-        configManager = new ConfigManager(new File("/home/allison/Codespaces/config.json"));
+        configManager = new ConfigManager(new File("/Users/allison/Codespaces/DiscordBotBuilder/config.json"));
         moduleManager = new ModuleManager();
         clientManager = new ClientManager();
     }

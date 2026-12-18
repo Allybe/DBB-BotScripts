@@ -8,7 +8,7 @@ import tech.allydoes.modules.interfaces.Command;
 public class BanCommand implements Command {
     @Override
     public SlashCommandData getCommandData() {
-        return SlashCommandData.fromCommand();
+        return null;
     }
 
     @Override
