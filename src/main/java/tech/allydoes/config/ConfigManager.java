@@ -22,7 +22,7 @@ public class ConfigManager {
         if (!configFile.exists()) {
             try {
                 Files.createFile(configFile.toPath());
-                String newConfig = gson.toJson(new Config("", ""));
+                String newConfig = gson.toJson(new Config("", "", true));
                 Files.write(configFile.toPath(), newConfig.getBytes());
                 LOGGER.info("Config file did not exist, created config file.");
                 System.exit(0);
@@ -54,7 +54,7 @@ public class ConfigManager {
             return 1;
         }
 
-        Field[] fields = config.getClass().getFields();
+        Field[] fields = config.getClass().getDeclaredFields();
         for (Field field : fields) {
             Object value = field.get(config);
             if (value == null) {
@@ -75,5 +75,5 @@ public class ConfigManager {
         return config;
     }
 
-    public record Config(String token, String guildId) { }
+    public record Config(String token, String guildId, boolean isProduction) { }
 }

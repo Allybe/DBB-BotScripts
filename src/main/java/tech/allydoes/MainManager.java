@@ -1,19 +1,27 @@
 package tech.allydoes;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import tech.allydoes.client.ClientManager;
 import tech.allydoes.config.ConfigManager;
 import tech.allydoes.modules.ModuleManager;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 
 public class MainManager {
+    private static final Logger LOGGER = LogManager.getLogger(MainManager.class);
+
     private static ConfigManager configManager;
     private static ModuleManager moduleManager;
     private static ClientManager clientManager;
 
-    public static void main(String[] args) throws InterruptedException, FileNotFoundException {
-        configManager = new ConfigManager(new File("/Users/allison/Codespaces/DiscordBotBuilder/config.json"));
+    public static void main(String[] args) throws InterruptedException {
+        String configFilePath = args[0];
+        if (!Helpers.isValidPath(configFilePath)) {
+            System.exit(-1);
+        }
+
+        configManager = new ConfigManager(new File(configFilePath));
         moduleManager = new ModuleManager();
         clientManager = new ClientManager();
     }

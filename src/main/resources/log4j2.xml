@@ -23,7 +23,7 @@
 <!--            <AppenderRef ref="FileLogger"/>-->
         </Logger>
 
-        <Root level="info">
+        <Root level="debug">
             <AppenderRef ref="Console"/>
 <!--            <AppenderRef ref="FileLogger"/>-->
         </Root>

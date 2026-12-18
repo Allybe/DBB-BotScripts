@@ -10,6 +10,7 @@ import org.apache.logging.log4j.Logger;
 import tech.allydoes.MainManager;
 import tech.allydoes.client.listeners.ButtonInteractionListener;
 import tech.allydoes.client.listeners.SlashCommandInteractionListener;
+import tech.allydoes.config.ConfigManager;
 import tech.allydoes.modules.interfaces.Command;
 
 import java.util.ArrayList;
@@ -25,10 +26,15 @@ public class ClientManager {
                 .addEventListeners(new SlashCommandInteractionListener(), new ButtonInteractionListener())
                 .build()
                 .awaitReady();
-        registerSlashCommands();
+
+        if (MainManager.getConfig().isProduction()) {
+            registerSlashCommandsGlobally();
+        } else {
+            registerSlashCommandsGuild();
+        }
     }
 
-    private void registerSlashCommands() {
+    private void registerSlashCommandsGuild() {
         Guild guild = jda.getGuildById(MainManager.getConfig().guildId());
         if (guild == null) return;
 
@@ -41,6 +47,18 @@ public class ClientManager {
 
         updateAction.queue();
         LOGGER.info("Registered all commands.");
+    }
+
+
+    private void registerSlashCommandsGlobally() {
+        CommandListUpdateAction commandListUpdateAction = jda.updateCommands();
+        ArrayList<Command> commands = MainManager.getModuleManager().getEnabledCommands();
+        for (Command command : commands) {
+            commandListUpdateAction = commandListUpdateAction.addCommands(command.getCommandData());
+            LOGGER.debug("Registered global command: {}", command.getCommandData().getName());
+        }
+        commandListUpdateAction.queue();
+        LOGGER.info("Registered all commands globally.");
     }
 
     public JDA getJDA() {
