@@ -15,6 +15,8 @@ public class MainManager {
     private static ModuleManager moduleManager;
     private static ClientManager clientManager;
 
+    private static final String promoText = "Made with Unity";
+
     public static void main(String[] args) throws InterruptedException {
         String configFilePath = args[0];
         if (!Helpers.isValidPath(configFilePath)) {
@@ -41,5 +43,9 @@ public class MainManager {
 
     public static ClientManager getClientManager() {
         return clientManager;
+    }
+
+    public static String getPromoText() {
+        return promoText;
     }
 }

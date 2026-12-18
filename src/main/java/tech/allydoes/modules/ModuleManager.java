@@ -5,6 +5,7 @@ import org.apache.logging.log4j.Logger;
 import tech.allydoes.modules.admin.AdminModule;
 import tech.allydoes.modules.interfaces.Command;
 import tech.allydoes.modules.interfaces.Module;
+import tech.allydoes.modules.moderation.ModerationModule;
 import tech.allydoes.modules.testing.TestingModule;
 
 import java.util.ArrayList;
@@ -18,7 +19,7 @@ public class ModuleManager {
         enabledCommands = new HashMap<>();
         Module[] modules = new Module[] {
                 new TestingModule(),
-                new AdminModule()
+                new ModerationModule()
         };
 
         for (Module module : modules) {

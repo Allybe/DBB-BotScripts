@@ -6,7 +6,7 @@ import tech.allydoes.modules.interfaces.Module;
 public class AdminModule implements Module {
     @Override
     public String getName() {
-        return "";
+        return "Admin";
     }
 
     @Override
