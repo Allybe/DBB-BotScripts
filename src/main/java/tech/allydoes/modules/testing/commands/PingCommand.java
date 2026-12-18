@@ -13,9 +13,7 @@ public class PingCommand implements Command {
 
     @Override
     public SlashCommandData getCommandData() {
-        return Commands.slash("ban", "Bans user from server.")
-                .addOption(OptionType.USER, "user", "User to ban from server.", true)
-                .setDefaultPermissions(DefaultMemberPermissions.enabledFor(Permission.BAN_MEMBERS));
+        return Commands.slash("ping", "Testing command.");
     }
 
     @Override

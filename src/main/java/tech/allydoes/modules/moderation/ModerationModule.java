@@ -21,11 +21,11 @@ public class ModerationModule implements Module {
 
     @Override
     public String getName() {
-        return "";
+        return "ModerationModule";
     }
 
     @Override
     public Command[] getCommands() {
-        return new Command[0];
+        return commands;
     }
 }
