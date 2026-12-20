@@ -21,7 +21,7 @@ public class BanCommand implements Command {
     @Override
     public SlashCommandData getCommandData() {
         return Commands.slash("ban", "Ban a user from the server.")
-                .addOption(OptionType.USER, "user", "The user to ban.", true)
+                .addOption(OptionType.USER, "member", "The user to ban.", true)
                 .addOption(OptionType.STRING, "reason", "The reason for the ban.", false)
                 .setContexts(InteractionContextType.GUILD)
                 .setDefaultPermissions(DefaultMemberPermissions.enabledFor(Permission.BAN_MEMBERS));
@@ -29,7 +29,7 @@ public class BanCommand implements Command {
 
     @Override
     public void processSlashCommandInteractionEvent(SlashCommandInteractionEvent event) {
-        Member guildMember = event.getOption("user").getAsMember();
+        Member guildMember = event.getOption("member").getAsMember();
         String reasonString = event.getOption("reason") == null ? "" : event.getOption("reason").getAsString();
         if (guildMember == null) {
             event.replyEmbeds(Embeds.getFailedToBanUser("User not found")).setEphemeral(true).queue();
