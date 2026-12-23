@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import net.dv8tion.jda.api.exceptions.ErrorResponseException;
 import net.dv8tion.jda.api.exceptions.HierarchyException;
 import net.dv8tion.jda.api.exceptions.InsufficientPermissionException;
 import net.dv8tion.jda.api.interactions.InteractionContextType;
@@ -13,6 +14,7 @@ import net.dv8tion.jda.api.interactions.commands.DefaultMemberPermissions;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
+import net.dv8tion.jda.api.requests.restaction.AuditableRestAction;
 import tech.allydoes.modules.interfaces.Command;
 import tech.allydoes.modules.moderation.Embeds;
 
@@ -33,7 +35,7 @@ public class BanCommand implements Command {
         Member guildMember = event.getOption("member").getAsMember();
         String reasonString = event.getOption("reason") == null ? "" : event.getOption("reason").getAsString();
         if (guildMember == null) {
-            event.replyEmbeds(Embeds.getFailedToBanUser("User not found")).setEphemeral(true).queue();
+            event.replyEmbeds(Embeds.getFailedToBanMemberEmbed("Member not found")).setEphemeral(true).queue();
             return;
         }
 
@@ -42,25 +44,40 @@ public class BanCommand implements Command {
         if (guild == null) return;
 
         User user = guildMember.getUser();
-        if (user.hasPrivateChannel()) {
-            user.openPrivateChannel().queue(channel -> {
-                channel.sendMessageEmbeds(Embeds.getBannedEmbed(guild.getName(), reasonString)).queue();
-            });
-        }
 
+        AuditableRestAction<Void> banAction;
         try {
-            guild.ban(guildMember, 7, TimeUnit.DAYS)
-                    .reason(reasonString)
-                    .queue();
-
-            event.getHook().sendMessageEmbeds(Embeds.getSuccessfullyBannedUser()).queue();
+            banAction = guild.ban(guildMember, 7, TimeUnit.DAYS).reason(reasonString);
         } catch (InsufficientPermissionException e) {
-            event.getHook().sendMessageEmbeds(Embeds.getFailedToBanUser("The bot has insufficient permissions to ban this member.")).queue();
+            event.getHook().sendMessageEmbeds(Embeds.getFailedToBanMemberEmbed("The bot has insufficient permissions to ban this member.")).queue();
+            return;
         } catch (HierarchyException e) {
-            event.getHook().sendMessageEmbeds(Embeds.getFailedToBanUser("The bot's role is lower (or on the same level) than the member's role.")).queue();
+            event.getHook().sendMessageEmbeds(Embeds.getFailedToBanMemberEmbed("The bot's role is lower (or on the same level) than the member's role.")).queue();
+            return;
         } catch (Exception e) {
-            event.getHook().sendMessageEmbeds(Embeds.getFailedToBanUser("An unexpected error occurred while banning the member.")).queue();
+            event.getHook().sendMessageEmbeds(Embeds.getFailedToBanMemberEmbed("An unexpected error occurred while banning the member.")).queue();
+            return;
         }
+
+        Runnable ban = () -> banAction.queue(
+                success -> event.getHook().sendMessageEmbeds(Embeds.getSuccessfullyBannedMemberEmbed(guildMember.getEffectiveName())).queue(),
+                failure -> event.getHook().sendMessageEmbeds(Embeds.getFailedToBanMemberEmbed(getBanFailureMessage(failure))).queue()
+        );
+
+        user.openPrivateChannel()
+                .flatMap(channel -> channel.sendMessageEmbeds(Embeds.getInformedBannedEmbed(guild.getName(), reasonString)))
+                .queue(message -> ban.run(), dmFailure -> ban.run());
+    }
+
+    private static String getBanFailureMessage(Throwable failure) {
+        if (failure instanceof ErrorResponseException e) {
+            return switch (e.getErrorResponse()) {
+                case UNKNOWN_USER -> "That user does not exist.";
+                case MISSING_PERMISSIONS -> "Discord rejected the ban: the bot is missing permissions or its role is too low.";
+                default -> "Discord returned an error: " + e.getMeaning();
+            };
+        }
+        return "An unexpected error occurred while banning the member.";
     }
 
     @Override

@@ -9,6 +9,7 @@ public class ModerationModule implements Module {
     public ModerationModule() {
         this.commands = new Command[] {
                 new BanCommand(),
+                new KickCommand()
         };
     }
 
